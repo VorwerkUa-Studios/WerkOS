@@ -41,14 +41,14 @@ case "${CMD}" in
 		;;
 	prune)
 		KEEP="${2:-10}"
-		# Remove oldest snapshots beyond KEEP
+		# Remove oldest snapshots beyond KEEP (ISO-8601 names sort chronologically)
 		COUNT=0
-		for dir in $(ls -1r "${SNAP_ROOT}"); do
+		find "${SNAP_ROOT}" -mindepth 1 -maxdepth 1 -type d | sort -r | while IFS= read -r dir_path; do
 			COUNT=$((COUNT + 1))
 			if [ "${COUNT}" -gt "${KEEP}" ]; then
-				[ -d "${SNAP_ROOT}/${dir}/root" ] && btrfs subvolume delete "${SNAP_ROOT}/${dir}/root"
-				[ -d "${SNAP_ROOT}/${dir}/home" ] && btrfs subvolume delete "${SNAP_ROOT}/${dir}/home"
-				rmdir "${SNAP_ROOT}/${dir}" 2>/dev/null || true
+				[ -d "${dir_path}/root" ] && btrfs subvolume delete "${dir_path}/root"
+				[ -d "${dir_path}/home" ] && btrfs subvolume delete "${dir_path}/home"
+				rmdir "${dir_path}" 2>/dev/null || true
 			fi
 		done
 		;;
