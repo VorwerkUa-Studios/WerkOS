@@ -43,6 +43,13 @@ mkdir -p "${VOID_PKGS_DIR}/srcpkgs/werkos-configs/files/branding"
 cp -a "${ROOT_DIR}/configs/." "${VOID_PKGS_DIR}/srcpkgs/werkos-configs/files/"
 cp -a "${ROOT_DIR}/assets/branding/." "${VOID_PKGS_DIR}/srcpkgs/werkos-configs/files/branding/"
 
+# Inherit Void's latest x86_64-dotconfig so all GPU, Wi-Fi, and storage drivers are enabled
+VOID_DOTCFG="$(find "${VOID_PKGS_DIR}/srcpkgs" -maxdepth 3 -path '*/linux*/files/x86_64-dotconfig' | sort -V | tail -n1 || true)"
+if [ -n "${VOID_DOTCFG}" ] && [ -f "${VOID_DOTCFG}" ]; then
+	echo "==> Using Void kernel base config: ${VOID_DOTCFG}"
+	cp -f "${VOID_DOTCFG}" "${VOID_PKGS_DIR}/srcpkgs/linux-werkos/files/base-x86_64.config"
+fi
+
 PACKAGES=(
 	"werkos-configs"
 	"werkos-base"

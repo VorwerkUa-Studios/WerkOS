@@ -177,7 +177,9 @@ if [ "${FIRMWARE}" = "uefi" ]; then
 fi
 
 XBPS_ARCH=x86_64 xbps-install -Sy -r "${MNT}" "${REPO_ARGS[@]}" \
-	werkos-base werkos-desktop werkos-gaming werkos-security linux-werkos "${GRUB_PKG}" efibootmgr
+	werkos-base werkos-desktop werkos-gaming werkos-security linux-werkos \
+	mesa-dri-32bit mesa-vulkan-radeon-32bit mesa-vulkan-intel-32bit vulkan-loader-32bit \
+	"${GRUB_PKG}" efibootmgr
 
 CRYPT_UUID="$(blkid -s UUID -o value "${CRYPT_PART}")"
 ROOT_UUID="$(blkid -s UUID -o value /dev/mapper/werkos_crypt)"

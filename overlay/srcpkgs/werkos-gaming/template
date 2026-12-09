@@ -12,8 +12,11 @@ depends="
  void-repo-multilib
  void-repo-nonfree
  mesa-dri
+ mesa-vaapi
  mesa-vulkan-radeon
  mesa-vulkan-intel
+ intel-media-driver
+ libva-intel-driver
  vulkan-loader
  scx-scheds>=1.1.5_1
  gamemode
