@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/branding/werkos-logo.png" alt="WerkOS Logo" width="112" />
+<img src="assets/branding/werkos-wallpaper.jpg" alt="WerkOS Logo" width="140" />
 
 # WerkOS
 
