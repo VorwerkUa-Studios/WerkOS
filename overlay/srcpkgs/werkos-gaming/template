@@ -1,0 +1,28 @@
+# Template file for 'werkos-gaming'
+pkgname=werkos-gaming
+version=0.1.0
+revision=1
+metapackage=yes
+short_desc="WerkOS gaming stack (Vulkan, Mesa, Gamescope, GameMode, MangoHud, Audio)"
+maintainer="VorwerkUa-Studios <vorwerkua@ukr.net>"
+license="MIT"
+homepage="https://github.com/VorwerkUa-Studios/WerkOS"
+depends="
+ werkos-base>=${version}_${revision}
+ void-repo-multilib
+ void-repo-nonfree
+ mesa-dri
+ mesa-vulkan-radeon
+ mesa-vulkan-intel
+ vulkan-loader
+ gamemode
+ gamescope
+ MangoHud
+ pipewire
+ wireplumber
+ alsa-pipewire
+ libspa-bluetooth
+ rtkit
+ xdg-desktop-portal
+ xdg-desktop-portal-wlr
+"

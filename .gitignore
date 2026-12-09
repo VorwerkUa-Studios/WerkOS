@@ -1,0 +1,23 @@
+# Build artifacts & local caches
+build/
+out/
+dist/
+work/
+void-packages/
+void-mklive/
+hostdir/
+*.iso
+*.iso.sha256
+*.xbps
+*.xbps.sig
+*.tar.*
+*.patch.tmp
+
+# Editor & OS files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.vscode/
+.idea/

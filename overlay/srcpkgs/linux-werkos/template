@@ -1,0 +1,95 @@
+# Template file for 'linux-werkos'
+# Universal x86_64 kernel with BORE / sched_ext, ntsync, ZRAM, Btrfs, AppArmor & Landlock.
+# Run scripts/update-kernel.sh before building to fetch upstream version + checksum.
+pkgname=linux-werkos
+version=6.12.10
+revision=1
+archs="x86_64"
+_kernver="${version}_${revision}"
+wrksrc="linux-${version}"
+hostmakedepends="bc elfutils-devel flex gmp-devel kmod libmpc-devel openssl-devel perl uboot-mkimage cpio pahole python3 tar xz"
+depends="kmod"
+short_desc="WerkOS tuned Linux kernel (BORE/sched_ext, ntsync, ZRAM, AppArmor, Landlock)"
+maintainer="VorwerkUa-Studios <vorwerkua@ukr.net>"
+license="GPL-2.0-only"
+homepage="https://github.com/VorwerkUa-Studios/WerkOS"
+distfiles="https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-${version}.tar.xz"
+# Populated automatically by scripts/update-kernel.sh
+checksum="POPULATE_WITH_UPDATE_KERNEL_SH"
+nodebug=yes
+nostrip=yes
+noverifyrdeps=yes
+noshlibprovides=yes
+preserve=yes
+triggers="kernel-hooks"
+kernel_hooks_version="${version}"
+
+pre_configure() {
+	if [ -d "${FILESDIR}/patches" ]; then
+		for p in "${FILESDIR}"/patches/*.patch; do
+			[ -e "$p" ] || continue
+			msg_normal "Applying kernel patch: $(basename "$p")\n"
+			patch -Np1 -i "$p"
+		done
+	fi
+}
+
+do_configure() {
+	# Start from upstream x86_64 defconfig + optional base Void config if supplied
+	if [ -f "${FILESDIR}/base-x86_64.config" ]; then
+		cp "${FILESDIR}/base-x86_64.config" .config
+	else
+		make ARCH=x86_64 defconfig
+	fi
+
+	# Merge WerkOS gaming + security fragment cleanly
+	./scripts/kconfig/merge_config.sh -m .config "${FILESDIR}/werkos-gaming-security.config"
+	make ARCH=x86_64 olddefconfig
+}
+
+do_build() {
+	make ${makejobs} ARCH=x86_64 \
+		LOCALVERSION="-werkos" \
+		bzImage modules
+}
+
+do_install() {
+	local kernver_full="${version}-werkos"
+
+	vmkdir boot
+	vinstall arch/x86/boot/bzImage 644 boot "vmlinuz-${kernver_full}"
+	vinstall System.map 644 boot "System.map-${kernver_full}"
+	vinstall .config 644 boot "config-${kernver_full}"
+
+	make ARCH=x86_64 INSTALL_MOD_PATH="${DESTDIR}/usr" DEPMOD=/bin/true modules_install
+
+	# Remove build/source symlinks that break standalone packaging
+	rm -f "${DESTDIR}/usr/lib/modules/${kernver_full}/build" \
+	      "${DESTDIR}/usr/lib/modules/${kernver_full}/source"
+
+	# Install headers for out-of-tree modules (e.g. NVIDIA / DKMS)
+	local hdrdest="${DESTDIR}/usr/src/kernel-headers-${kernver_full}"
+	vmkdir "usr/src/kernel-headers-${kernver_full}"
+	make ARCH=x86_64 headers_install INSTALL_HDR_PATH="${DESTDIR}/usr/include" >/dev/null 2>&1 || true
+	cp -a include scripts Makefile Kconfig .config Module.symvers "${hdrdest}/"
+	cp -a arch/x86 "${hdrdest}/arch/" 2>/dev/null || {
+		mkdir -p "${hdrdest}/arch"
+		cp -a arch/x86 "${hdrdest}/arch/"
+	}
+	ln -s "/usr/src/kernel-headers-${kernver_full}" "${DESTDIR}/usr/lib/modules/${kernver_full}/build"
+
+	# Required by Void kernel-hooks
+	vmkdir etc/kernel.d/post-install
+	vmkdir etc/kernel.d/post-remove
+}
+
+linux-werkos-headers_package() {
+	preserve=yes
+	nostrip=yes
+	noshlibprovides=yes
+	short_desc+=" - kernel headers for DKMS/out-of-tree modules"
+	pkg_install() {
+		vmove usr/src
+		vmove "usr/lib/modules/*/build"
+	}
+}

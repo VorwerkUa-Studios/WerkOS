@@ -1,0 +1,15 @@
+#!/bin/sh
+# WerkOS Openbox (X11 fallback) autostart
+
+xsetroot -solid '#0f111a' >/dev/null 2>&1 &
+tint2 >/dev/null 2>&1 &
+dunst >/dev/null 2>&1 &
+
+# Lightweight X11 compositor (paused automatically when gamemode starts a game)
+picom -b --vsync >/dev/null 2>&1 &
+
+/usr/libexec/polkit-mate-authentication-agent-1 >/dev/null 2>&1 &
+
+pipewire >/dev/null 2>&1 &
+pipewire-pulse >/dev/null 2>&1 &
+wireplumber >/dev/null 2>&1 &

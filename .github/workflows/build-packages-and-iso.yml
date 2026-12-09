@@ -1,0 +1,65 @@
+name: Build WerkOS Overlay & Live ISO
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_kernel:
+        description: "Compile custom linux-werkos kernel (takes longer)"
+        required: true
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+      kernel_version:
+        description: "Target Linux kernel version (when build_kernel=true)"
+        required: false
+        default: "6.12.10"
+        type: string
+
+jobs:
+  build-overlay:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/void-linux/void-glibc-full:latest
+      options: --privileged
+    steps:
+      - name: Install build prerequisites
+        run: |
+          xbps-install -Suy xbps
+          xbps-install -y git curl bash coreutils xz tar xorriso squashfs-tools python3 sudo
+          id builder >/dev/null 2>&1 || useradd -m -G wheel builder
+
+      - name: Checkout WerkOS
+        uses: actions/checkout@v4
+
+      - name: Update kernel metadata (if building kernel)
+        if: ${{ github.event.inputs.build_kernel == 'true' }}
+        run: |
+          ./scripts/update-kernel.sh "${{ github.event.inputs.kernel_version }}"
+
+      - name: Build XBPS overlay packages (as non-root builder)
+        env:
+          BUILD_KERNEL: ${{ github.event.inputs.build_kernel == 'true' && '1' || '0' }}
+        run: |
+          chown -R builder:builder .
+          su -s /bin/bash builder -c "BUILD_KERNEL=${BUILD_KERNEL} ./iso/build-overlay.sh"
+
+      - name: Build Live ISO (when kernel built or stock kernel fallback)
+        env:
+          BUILD_KERNEL: ${{ github.event.inputs.build_kernel == 'true' && '1' || '0' }}
+        run: |
+          if [ "${BUILD_KERNEL}" = "0" ]; then
+            sed -i 's/^\s*linux-werkos$/  linux/' iso/profiles/werkos-universal.conf
+          fi
+          ./iso/build-iso.sh
+
+      - name: Upload built packages & ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: werkos-artifacts
+          path: |
+            build/void-packages/hostdir/binpkgs/*.xbps
+            out/*.iso
+            out/*.sha256
+          if-no-files-found: warn

@@ -1,0 +1,37 @@
+# Template file for 'werkos-desktop'
+pkgname=werkos-desktop
+version=0.1.0
+revision=1
+metapackage=yes
+short_desc="WerkOS universal lightweight desktop (Labwc Wayland + Openbox X11 fallback)"
+maintainer="VorwerkUa-Studios <vorwerkua@ukr.net>"
+license="MIT"
+homepage="https://github.com/VorwerkUa-Studios/WerkOS"
+depends="
+ werkos-base>=${version}_${revision}
+ labwc
+ openbox
+ xorg-minimal
+ xorg-server-xwayland
+ Waybar
+ fuzzel
+ mako
+ foot
+ grim
+ slurp
+ wl-clipboard
+ swaybg
+ swaylock
+ swayidle
+ seatd
+ elogind
+ greetd
+ tuigreet
+ picom
+ tint2
+ dunst
+ mate-polkit
+ gvfs
+ noto-fonts-ttf
+ font-awesome6
+"

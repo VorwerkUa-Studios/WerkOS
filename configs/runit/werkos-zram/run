@@ -1,0 +1,33 @@
+#!/bin/sh
+# WerkOS ZRAM initialization runit service
+# Creates a zstd-compressed RAM swap device (50% of physical RAM) and holds in pause.
+exec 2>&1
+
+modprobe zram num_devices=1 || exit 1
+
+if [ ! -b /dev/zram0 ]; then
+	exit 1
+fi
+
+MEM_KB=$(awk '/MemTotal:/ {print $2}' /proc/meminfo)
+# 50% of total RAM in bytes, capped reasonably at 16 GiB for high-RAM systems
+ZRAM_BYTES=$(( (MEM_KB / 2) * 1024 ))
+MAX_BYTES=$(( 16 * 1024 * 1024 * 1024 ))
+if [ "$ZRAM_BYTES" -gt "$MAX_BYTES" ]; then
+	ZRAM_BYTES="$MAX_BYTES"
+fi
+
+swapoff /dev/zram0 2>/dev/null || true
+echo 1 > /sys/block/zram0/reset 2>/dev/null || true
+
+if grep -qw zstd /sys/block/zram0/comp_algorithm 2>/dev/null; then
+	echo zstd > /sys/block/zram0/comp_algorithm
+elif grep -qw lz4 /sys/block/zram0/comp_algorithm 2>/dev/null; then
+	echo lz4 > /sys/block/zram0/comp_algorithm
+fi
+
+echo "$ZRAM_BYTES" > /sys/block/zram0/disksize
+mkswap -L werkos-zram /dev/zram0 >/dev/null
+swapon -p 100 /dev/zram0
+
+exec pause

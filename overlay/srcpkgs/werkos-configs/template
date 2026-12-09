@@ -1,0 +1,51 @@
+# Template file for 'werkos-configs'
+pkgname=werkos-configs
+version=0.1.0
+revision=1
+short_desc="WerkOS system tuning, security policies, ZRAM runit service, and desktop defaults"
+maintainer="VorwerkUa-Studios <vorwerkua@ukr.net>"
+license="MIT"
+homepage="https://github.com/VorwerkUa-Studios/WerkOS"
+conf_files="
+ /etc/sysctl.d/99-werkos-gaming.conf
+ /etc/sysctl.d/99-werkos-security.conf
+ /etc/modprobe.d/werkos-gaming.conf
+ /etc/modules-load.d/werkos.conf
+ /etc/nftables.conf
+ /etc/dracut.conf.d/10-werkos-crypto.conf
+ /etc/dnscrypt-proxy/dnscrypt-proxy.toml
+ /etc/gamemode.ini
+"
+
+do_install() {
+	# Kernel & system tuning
+	vinstall "${FILESDIR}/sysctl.d/99-werkos-gaming.conf" 644 etc/sysctl.d
+	vinstall "${FILESDIR}/sysctl.d/99-werkos-security.conf" 644 etc/sysctl.d
+	vinstall "${FILESDIR}/modprobe.d/werkos-gaming.conf" 644 etc/modprobe.d
+	vinstall "${FILESDIR}/modules-load.d/werkos.conf" 644 etc/modules-load.d
+
+	# Udev rules
+	vinstall "${FILESDIR}/udev/rules.d/60-werkos-iosched.rules" 644 usr/lib/udev/rules.d
+	vinstall "${FILESDIR}/udev/rules.d/99-werkos-ntsync.rules" 644 usr/lib/udev/rules.d
+
+	# Firewall, DNS, dracut, Secure Boot hook
+	vinstall "${FILESDIR}/nftables/nftables.conf" 600 etc
+	vinstall "${FILESDIR}/dracut.conf.d/10-werkos-crypto.conf" 644 etc/dracut.conf.d
+	vinstall "${FILESDIR}/security/dnscrypt-proxy.toml" 644 etc/dnscrypt-proxy
+	vinstall "${FILESDIR}/security/apparmor-kernel-params.txt" 644 usr/share/doc/werkos
+	vinstall "${FILESDIR}/sbctl/99-werkos-sbctl" 755 etc/kernel.d/post-install
+
+	# GameMode config
+	vinstall "${FILESDIR}/desktop/gamemode/gamemode.ini" 644 etc
+
+	# Runit service for ZRAM
+	vinstall "${FILESDIR}/runit/werkos-zram/run" 755 etc/sv/werkos-zram
+
+	# Default desktop configs in /etc/skel
+	vinstall "${FILESDIR}/desktop/labwc/rc.xml" 644 etc/skel/.config/labwc
+	vinstall "${FILESDIR}/desktop/labwc/autostart" 755 etc/skel/.config/labwc
+	vinstall "${FILESDIR}/desktop/openbox/rc.xml" 644 etc/skel/.config/openbox
+	vinstall "${FILESDIR}/desktop/openbox/autostart" 755 etc/skel/.config/openbox
+	vinstall "${FILESDIR}/desktop/waybar/config.jsonc" 644 etc/skel/.config/waybar
+	vinstall "${FILESDIR}/desktop/waybar/style.css" 644 etc/skel/.config/waybar
+}

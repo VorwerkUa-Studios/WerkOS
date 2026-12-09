@@ -1,0 +1,2 @@
+# Allow unprivileged desktop/gaming users access to /dev/ntsync for Wine/Proton
+KERNEL=="ntsync", MODE="0660", GROUP="video", TAG+="uaccess"

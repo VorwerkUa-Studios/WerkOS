@@ -1,0 +1,26 @@
+# Template file for 'werkos-base'
+pkgname=werkos-base
+version=0.1.0
+revision=1
+metapackage=yes
+short_desc="WerkOS base metapackage with universal filesystem, crypto, and tuning tools"
+maintainer="VorwerkUa-Studios <vorwerkua@ukr.net>"
+license="MIT"
+homepage="https://github.com/VorwerkUa-Studios/WerkOS"
+depends="
+ base-system
+ werkos-configs>=${version}_${revision}
+ btrfs-progs
+ cryptsetup
+ dracut
+ chrony
+ zstd
+ lz4
+ irqbalance
+ lm_sensors
+ pciutils
+ usbutils
+ curl
+ git
+ NetworkManager
+"

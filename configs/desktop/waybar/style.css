@@ -1,0 +1,44 @@
+* {
+  font-family: "Noto Sans", "Font Awesome 6 Free", sans-serif;
+  font-size: 13px;
+  min-height: 0;
+}
+
+window#waybar {
+  background-color: rgba(15, 17, 26, 0.92);
+  color: #e6e9f0;
+  border-bottom: 1px solid #262b3d;
+}
+
+#custom-werkos {
+  background-color: #1f6feb;
+  color: #ffffff;
+  font-weight: bold;
+  padding: 0 12px;
+  margin: 3px 4px;
+  border-radius: 4px;
+}
+
+#taskbar button {
+  padding: 0 8px;
+  margin: 3px 2px;
+  border-radius: 4px;
+  color: #b4bcd0;
+}
+
+#taskbar button.active {
+  background-color: #262b3d;
+  color: #ffffff;
+}
+
+#clock, #cpu, #memory, #temperature, #pulseaudio, #network, #tray {
+  padding: 0 8px;
+  margin: 3px 2px;
+  background-color: #161925;
+  border-radius: 4px;
+}
+
+#temperature.critical {
+  background-color: #b91c1c;
+  color: #ffffff;
+}
