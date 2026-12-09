@@ -4,7 +4,7 @@
   "height": 42,
   "spacing": 4,
   "modules-left": ["custom/start", "custom/pin-term", "custom/pin-files", "wlr/taskbar"],
-  "modules-right": ["tray", "cpu", "memory", "temperature", "pulseaudio", "network", "clock"],
+  "modules-right": ["tray", "cpu", "memory", "temperature", "pulseaudio", "network", "battery", "clock"],
 
   "custom/start": {
     "format": " ",
@@ -58,6 +58,15 @@
     "format-wifi": "WIFI {essid}",
     "format-ethernet": "ETH",
     "format-disconnected": "OFFLINE"
+  },
+  "battery": {
+    "states": {
+      "warning": 25,
+      "critical": 12
+    },
+    "format": "BAT {capacity}%",
+    "format-charging": "CHG {capacity}%",
+    "format-plugged": "AC {capacity}%"
   },
   "clock": {
     "format": "{:%H:%M  %d.%m.%Y}",

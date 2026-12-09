@@ -117,15 +117,18 @@ parted -s "${DISK}" mklabel gpt
 if [ "${FIRMWARE}" = "uefi" ]; then
 	parted -s "${DISK}" mkpart ESP fat32 1MiB 513MiB
 	parted -s "${DISK}" set 1 esp on
-	parted -s "${DISK}" mkpart WERKOS 513MiB 100%
+	parted -s "${DISK}" mkpart BOOT ext4 513MiB 1537MiB
+	parted -s "${DISK}" mkpart WERKOS 1537MiB 100%
 	EFI_PART="$(part_path "${DISK}" 1)"
-	CRYPT_PART="$(part_path "${DISK}" 2)"
+	BOOT_PART="$(part_path "${DISK}" 2)"
+	CRYPT_PART="$(part_path "${DISK}" 3)"
 	mkfs.fat -F32 -n WERKOS_EFI "${EFI_PART}"
+	mkfs.ext4 -F -L WERKOS_BOOT "${BOOT_PART}"
 else
 	parted -s "${DISK}" mkpart BIOSBOOT 1MiB 3MiB
 	parted -s "${DISK}" set 1 bios_grub on
-	parted -s "${DISK}" mkpart BOOT ext4 3MiB 515MiB
-	parted -s "${DISK}" mkpart WERKOS 515MiB 100%
+	parted -s "${DISK}" mkpart BOOT ext4 3MiB 1027MiB
+	parted -s "${DISK}" mkpart WERKOS 1027MiB 100%
 	BOOT_PART="$(part_path "${DISK}" 2)"
 	CRYPT_PART="$(part_path "${DISK}" 3)"
 	mkfs.ext4 -F -L WERKOS_BOOT "${BOOT_PART}"
@@ -165,11 +168,10 @@ mount -o "rw,noatime,nodatacow,discard=async,space_cache=v2,subvol=@games" /dev/
 mount -o "${BTRFS_OPTS},subvol=@snapshots" /dev/mapper/werkos_crypt "${MNT}/.snapshots"
 mount -o "${BTRFS_OPTS},subvol=@var_log" /dev/mapper/werkos_crypt "${MNT}/var/log"
 
+mount "${BOOT_PART}" "${MNT}/boot"
 if [ "${FIRMWARE}" = "uefi" ]; then
 	mkdir -p "${MNT}/boot/efi"
 	mount "${EFI_PART}" "${MNT}/boot/efi"
-else
-	mount "${BOOT_PART}" "${MNT}/boot"
 fi
 
 if [ "${INSTALL_MODE}" = "offline" ]; then
@@ -206,6 +208,7 @@ else
 
 	XBPS_ARCH=x86_64 xbps-install -Sy -r "${MNT}" "${REPO_ARGS[@]}" \
 		werkos-base werkos-desktop werkos-gaming werkos-security linux-werkos \
+		sof-firmware intel-ucode \
 		mesa-dri-32bit mesa-vulkan-radeon-32bit mesa-vulkan-intel-32bit vulkan-loader-32bit \
 		"${GRUB_PKG}" efibootmgr
 fi
@@ -227,12 +230,11 @@ UUID=${ROOT_UUID} /var/log       btrfs ${BTRFS_OPTS},subvol=@var_log  0 0
 tmpfs             /tmp           tmpfs defaults,noatime,nodev,nosuid,mode=1777 0 0
 EOF
 
+BOOT_UUID="$(blkid -s UUID -o value "${BOOT_PART}")"
+echo "UUID=${BOOT_UUID} /boot ext4 defaults,noatime 0 2" >> "${MNT}/etc/fstab"
 if [ "${FIRMWARE}" = "uefi" ]; then
 	EFI_UUID="$(blkid -s UUID -o value "${EFI_PART}")"
 	echo "UUID=${EFI_UUID} /boot/efi vfat defaults,noatime 0 2" >> "${MNT}/etc/fstab"
-else
-	BOOT_UUID="$(blkid -s UUID -o value "${BOOT_PART}")"
-	echo "UUID=${BOOT_UUID} /boot ext4 defaults,noatime 0 2" >> "${MNT}/etc/fstab"
 fi
 
 echo "==> Configuring system inside chroot..."
@@ -255,19 +257,18 @@ if command -v dbus-uuidgen >/dev/null 2>&1; then
 	dbus-uuidgen --ensure=/etc/machine-id
 fi
 
-useradd -m -G wheel,video,audio,input,storage,seatd -s /bin/bash "${USERNAME}"
+useradd -m -G wheel,video,audio,input,storage,seatd,bluetooth -s /bin/bash "${USERNAME}"
 echo "${USERNAME}:${USER_PASS}" | chpasswd
 passwd -l root
 
 # Allow wheel sudo access
 sed -i 's/^# %wheel ALL=(ALL:ALL) ALL/%wheel ALL=(ALL:ALL) ALL/' /etc/sudoers
 
-# Configure GRUB with LUKS2 + AppArmor + gaming kernel parameters
+# Configure GRUB (unencrypted /boot lets dracut decrypt LUKS2 Argon2id at full CPU speed)
 sed -i "s|^GRUB_CMDLINE_LINUX_DEFAULT=.*|GRUB_CMDLINE_LINUX_DEFAULT=\"rd.luks.uuid=${CRYPT_UUID} rd.auto=1 lsm=landlock,lockdown,yama,integrity,apparmor,bpf apparmor=1 security=apparmor zswap.enabled=0 quiet\"|" /etc/default/grub
-echo "GRUB_ENABLE_CRYPTODISK=y" >> /etc/default/grub
 
 # Enable core WerkOS runit services
-for svc in NetworkManager dbus elogind seatd greetd nftables dnscrypt-proxy earlyoom werkos-zram werkos-scx chronyd; do
+for svc in NetworkManager dbus elogind seatd greetd nftables dnscrypt-proxy earlyoom bluetoothd power-profiles-daemon werkos-zram werkos-scx chronyd; do
 	if [ -d "/etc/sv/\${svc}" ]; then
 		ln -sf "/etc/sv/\${svc}" "/etc/runit/runsvdir/default/\${svc}"
 	fi

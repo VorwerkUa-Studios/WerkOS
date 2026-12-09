@@ -78,6 +78,7 @@ window#waybar {
 #temperature,
 #pulseaudio,
 #network,
+#battery,
 #clock {
   padding: 0 9px;
   margin: 4px 2px;
@@ -93,8 +94,14 @@ window#waybar {
   font-weight: 600;
 }
 
-#temperature.critical {
+#temperature.critical,
+#battery.critical {
   background-color: #7f1d1d;
   border-color: #ef4444;
   color: #ffffff;
+}
+
+#battery.warning {
+  border-color: #f5b027;
+  color: #ffd166;
 }

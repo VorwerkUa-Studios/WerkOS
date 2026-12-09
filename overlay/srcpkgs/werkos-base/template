@@ -23,6 +23,10 @@ depends="
  usbutils
  linux-firmware-amd
  linux-firmware-intel
+ bluez
+ brightnessctl
+ power-profiles-daemon
+ alsa-utils
  curl
  git
  NetworkManager
