@@ -1,0 +1,18 @@
+#!/bin/sh
+# WerkOS Safe System Updater: creates a Btrfs rollback snapshot before xbps-install -Su
+set -eu
+
+if [ "$(id -u)" -ne 0 ]; then
+	echo "ERROR: Run as root (sudo werkos-update)." >&2
+	exit 1
+fi
+
+if command -v werkos-snapshot >/dev/null 2>&1 && mountpoint -q /.snapshots 2>/dev/null; then
+	echo "==> Taking pre-update Btrfs snapshot..."
+	werkos-snapshot create "pre-update"
+	werkos-snapshot prune 10 || true
+fi
+
+echo "==> Updating WerkOS via XBPS..."
+xbps-install -Suy xbps
+xbps-install -Su "$@"

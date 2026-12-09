@@ -1,8 +1,8 @@
 # Template file for 'werkos-configs'
 pkgname=werkos-configs
-version=0.1.0
+version=0.2.0
 revision=1
-short_desc="WerkOS system tuning, security policies, ZRAM runit service, and desktop defaults"
+short_desc="WerkOS system tuning, security policies, ZRAM/scx runit services, and Windows-style amber theme"
 maintainer="VorwerkUa-Studios <vorwerkua@ukr.net>"
 license="MIT"
 homepage="https://github.com/VorwerkUa-Studios/WerkOS"
@@ -14,6 +14,11 @@ conf_files="
  /etc/nftables.conf
  /etc/dracut.conf.d/10-werkos-crypto.conf
  /etc/dnscrypt-proxy/dnscrypt-proxy.toml
+ /etc/NetworkManager/conf.d/10-werkos-privacy.conf
+ /etc/resolv.conf
+ /etc/security/limits.d/99-werkos-nocore.conf
+ /etc/default/earlyoom
+ /etc/pipewire/pipewire.conf.d/99-werkos-lowlatency.conf
  /etc/gamemode.ini
  /etc/conf.d/werkos-scx
 "
@@ -29,26 +34,52 @@ do_install() {
 	vinstall "${FILESDIR}/udev/rules.d/60-werkos-iosched.rules" 644 usr/lib/udev/rules.d
 	vinstall "${FILESDIR}/udev/rules.d/99-werkos-ntsync.rules" 644 usr/lib/udev/rules.d
 
-	# Firewall, DNS, dracut, Secure Boot hook
+	# Firewall, DNS, privacy, limits, earlyoom, dracut, Secure Boot hook
 	vinstall "${FILESDIR}/nftables/nftables.conf" 600 etc
 	vinstall "${FILESDIR}/dracut.conf.d/10-werkos-crypto.conf" 644 etc/dracut.conf.d
+	vinstall "${FILESDIR}/networkmanager/10-werkos-privacy.conf" 644 etc/NetworkManager/conf.d
+	vinstall "${FILESDIR}/security/resolv.conf" 644 etc
+	vinstall "${FILESDIR}/security/99-werkos-nocore.conf" 644 etc/security/limits.d
+	vinstall "${FILESDIR}/security/earlyoom.default" 644 etc/default earlyoom
 	vinstall "${FILESDIR}/security/dnscrypt-proxy.toml" 644 etc/dnscrypt-proxy
 	vinstall "${FILESDIR}/security/apparmor-kernel-params.txt" 644 usr/share/doc/werkos
 	vinstall "${FILESDIR}/sbctl/99-werkos-sbctl" 755 etc/kernel.d/post-install
 
-	# GameMode config
+	# Audio & gaming configs
+	vinstall "${FILESDIR}/pipewire/99-werkos-lowlatency.conf" 644 etc/pipewire/pipewire.conf.d
 	vinstall "${FILESDIR}/desktop/gamemode/gamemode.ini" 644 etc
+
+	# Utility scripts
+	vinstall "${FILESDIR}/bin/werkos-snapshot" 755 usr/local/sbin
+	vinstall "${FILESDIR}/bin/werkos-update" 755 usr/local/sbin
+	vinstall "${FILESDIR}/bin/werkos-game" 755 usr/local/bin
 
 	# Runit services (ZRAM + sched_ext)
 	vinstall "${FILESDIR}/runit/werkos-zram/run" 755 etc/sv/werkos-zram
 	vinstall "${FILESDIR}/runit/werkos-scx/run" 755 etc/sv/werkos-scx
 	vinstall "${FILESDIR}/runit/werkos-scx/conf" 644 etc/conf.d werkos-scx
 
-	# Default desktop configs in /etc/skel
+	# Branding assets (logo + wallpaper) & shared WerkOS-Amber window theme + sessions
+	vinstall "${FILESDIR}/branding/werkos-logo.png" 644 usr/share/pixmaps
+	vinstall "${FILESDIR}/branding/werkos-logo.png" 644 usr/share/icons/hicolor/256x256/apps
+	vinstall "${FILESDIR}/branding/werkos-wallpaper.jpg" 644 usr/share/backgrounds/werkos
+	vinstall "${FILESDIR}/desktop/theme/WerkOS-Amber/openbox-3/themerc" 644 usr/share/themes/WerkOS-Amber/openbox-3
+	vinstall "${FILESDIR}/desktop/sessions/werkos-labwc.desktop" 644 usr/share/wayland-sessions
+	vinstall "${FILESDIR}/desktop/sessions/werkos-openbox.desktop" 644 usr/share/xsessions
+
+	# Default desktop configs in /etc/skel (Windows-style bottom taskbar + golden-amber palette)
 	vinstall "${FILESDIR}/desktop/labwc/rc.xml" 644 etc/skel/.config/labwc
 	vinstall "${FILESDIR}/desktop/labwc/autostart" 755 etc/skel/.config/labwc
 	vinstall "${FILESDIR}/desktop/openbox/rc.xml" 644 etc/skel/.config/openbox
 	vinstall "${FILESDIR}/desktop/openbox/autostart" 755 etc/skel/.config/openbox
 	vinstall "${FILESDIR}/desktop/waybar/config.jsonc" 644 etc/skel/.config/waybar
 	vinstall "${FILESDIR}/desktop/waybar/style.css" 644 etc/skel/.config/waybar
+	vinstall "${FILESDIR}/desktop/fuzzel/fuzzel.ini" 644 etc/skel/.config/fuzzel
+	vinstall "${FILESDIR}/desktop/mako/config" 644 etc/skel/.config/mako
+	vinstall "${FILESDIR}/desktop/foot/foot.ini" 644 etc/skel/.config/foot
+	vinstall "${FILESDIR}/desktop/tint2/tint2rc" 644 etc/skel/.config/tint2
+	vinstall "${FILESDIR}/desktop/gtk/settings.ini" 644 etc/skel/.config/gtk-3.0
+	vinstall "${FILESDIR}/desktop/gtk/gtk.css" 644 etc/skel/.config/gtk-3.0
+	vinstall "${FILESDIR}/desktop/gtk/settings.ini" 644 etc/skel/.config/gtk-4.0
+	vinstall "${FILESDIR}/desktop/gtk/gtk.css" 644 etc/skel/.config/gtk-4.0
 }

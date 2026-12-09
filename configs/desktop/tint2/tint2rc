@@ -1,0 +1,62 @@
+# WerkOS tint2 Windows-style bottom taskbar (Openbox X11 fallback)
+
+rounded = 0
+border_width = 1
+border_sides = T
+background_color = #120e0a 95
+border_color = #3d2c15 100
+
+# Active taskbar window background (golden amber underline)
+rounded = 4
+border_width = 2
+border_sides = B
+background_color = #261d12 100
+border_color = #f5b027 100
+
+# Inactive taskbar window background
+rounded = 4
+border_width = 0
+background_color = #1b140d 60
+
+# Panel geometry
+panel_items = P:T:S:C
+panel_size = 100% 42
+panel_margin = 0 0
+panel_padding = 6 4 6
+panel_background_id = 1
+panel_position = bottom center horizontal
+panel_layer = top
+strut_policy = follow_size
+
+# Start Button (WerkOS logo icon)
+button = new
+button_icon = /usr/share/pixmaps/werkos-logo.png
+button_tooltip = WerkOS Пуск (Super + D)
+button_lclick_command = dmenu_run -nb '#120e0a' -nf '#f5efe6' -sb '#38260f' -sf '#ffd166'
+button_max_icon_size = 26
+button_padding = 8 2
+
+# Taskbar
+taskbar_mode = single_desktop
+taskbar_padding = 4 2 6
+taskbar_name = 0
+task_text = 1
+task_icon = 1
+task_maximum_size = 190 36
+task_font = Noto Sans 10
+task_font_color = #b8aa96 100
+task_active_font_color = #ffd166 100
+task_background_id = 3
+task_active_background_id = 2
+mouse_left = toggle_iconify
+mouse_middle = close
+
+# System tray
+systray_padding = 4 2 6
+systray_icon_size = 18
+
+# Clock
+time1_format = %H:%M  %d.%m.%Y
+time1_font = Noto Sans Bold 10
+clock_font_color = #ffd166 100
+clock_padding = 8 2

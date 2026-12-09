@@ -1,0 +1,21 @@
+#!/bin/sh
+# WerkOS game launcher wrapper: enables GameMode (and optional MangoHud)
+set -eu
+
+if [ "$#" -eq 0 ]; then
+	echo "Usage: werkos-game <command> [args...]" >&2
+	exit 1
+fi
+
+if command -v mangohud >/dev/null 2>&1 && [ "${WERKOS_MANGOHUD:-1}" = "1" ]; then
+	if command -v gamemoderun >/dev/null 2>&1; then
+		exec gamemoderun mangohud "$@"
+	fi
+	exec mangohud "$@"
+fi
+
+if command -v gamemoderun >/dev/null 2>&1; then
+	exec gamemoderun "$@"
+fi
+
+exec "$@"

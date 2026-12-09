@@ -38,9 +38,10 @@ for pkgdir in "${ROOT_DIR}"/overlay/srcpkgs/*; do
 	cp -a "${pkgdir}" "${VOID_PKGS_DIR}/srcpkgs/${pkgname}"
 done
 
-# Populate werkos-configs/files directly from configs/ (single source of truth)
-mkdir -p "${VOID_PKGS_DIR}/srcpkgs/werkos-configs/files"
+# Populate werkos-configs/files directly from configs/ and assets/branding/
+mkdir -p "${VOID_PKGS_DIR}/srcpkgs/werkos-configs/files/branding"
 cp -a "${ROOT_DIR}/configs/." "${VOID_PKGS_DIR}/srcpkgs/werkos-configs/files/"
+cp -a "${ROOT_DIR}/assets/branding/." "${VOID_PKGS_DIR}/srcpkgs/werkos-configs/files/branding/"
 
 PACKAGES=(
 	"werkos-configs"

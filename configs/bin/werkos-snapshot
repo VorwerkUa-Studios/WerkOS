@@ -1,0 +1,59 @@
+#!/bin/sh
+# WerkOS Btrfs snapshot helper (create / list / prune snapshots in /.snapshots)
+set -eu
+
+SNAP_ROOT="/.snapshots"
+
+usage() {
+	cat <<EOF
+Usage:
+  werkos-snapshot create [label]   Create read-only Btrfs snapshots of / and /home
+  werkos-snapshot list             List existing WerkOS snapshots
+  werkos-snapshot prune [keep]     Keep newest N snapshots (default: 10)
+EOF
+}
+
+if [ "$(id -u)" -ne 0 ]; then
+	echo "ERROR: werkos-snapshot must run as root." >&2
+	exit 1
+fi
+
+if [ ! -d "${SNAP_ROOT}" ]; then
+	echo "ERROR: ${SNAP_ROOT} does not exist (requires WerkOS Btrfs layout)." >&2
+	exit 1
+fi
+
+CMD="${1:-list}"
+case "${CMD}" in
+	create)
+		LABEL="${2:-manual}"
+		STAMP="$(date +%Y%m%d-%H%M%S)"
+		NAME="${STAMP}-${LABEL}"
+		mkdir -p "${SNAP_ROOT}/${NAME}"
+		btrfs subvolume snapshot -r / "${SNAP_ROOT}/${NAME}/root"
+		if [ -d /home ]; then
+			btrfs subvolume snapshot -r /home "${SNAP_ROOT}/${NAME}/home" || true
+		fi
+		echo "Created snapshot: ${SNAP_ROOT}/${NAME}"
+		;;
+	list)
+		ls -1 "${SNAP_ROOT}"
+		;;
+	prune)
+		KEEP="${2:-10}"
+		# Remove oldest snapshots beyond KEEP
+		COUNT=0
+		for dir in $(ls -1r "${SNAP_ROOT}"); do
+			COUNT=$((COUNT + 1))
+			if [ "${COUNT}" -gt "${KEEP}" ]; then
+				[ -d "${SNAP_ROOT}/${dir}/root" ] && btrfs subvolume delete "${SNAP_ROOT}/${dir}/root"
+				[ -d "${SNAP_ROOT}/${dir}/home" ] && btrfs subvolume delete "${SNAP_ROOT}/${dir}/home"
+				rmdir "${SNAP_ROOT}/${dir}" 2>/dev/null || true
+			fi
+		done
+		;;
+	*)
+		usage
+		exit 1
+		;;
+esac

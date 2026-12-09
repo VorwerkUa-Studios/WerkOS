@@ -14,12 +14,15 @@ depends="
  cryptsetup
  dracut
  chrony
+ earlyoom
  zstd
  lz4
  irqbalance
  lm_sensors
  pciutils
  usbutils
+ linux-firmware-amd
+ linux-firmware-intel
  curl
  git
  NetworkManager

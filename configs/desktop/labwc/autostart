@@ -1,10 +1,14 @@
 #!/bin/sh
 # WerkOS Labwc (Wayland) autostart
 
-# Solid dark wallpaper (zero RAM overhead; replace with image path if desired)
-swaybg -c '#0f111a' >/dev/null 2>&1 &
+# Apply WerkOS golden-amber branding wallpaper (fallback to dark obsidian color)
+if [ -f /usr/share/backgrounds/werkos/werkos-wallpaper.jpg ]; then
+	swaybg -i /usr/share/backgrounds/werkos/werkos-wallpaper.jpg -m fill >/dev/null 2>&1 &
+else
+	swaybg -c '#120e0a' >/dev/null 2>&1 &
+fi
 
-# Status bar & notifications
+# Windows-style bottom taskbar & notifications
 waybar >/dev/null 2>&1 &
 mako >/dev/null 2>&1 &
 
@@ -18,5 +22,5 @@ wireplumber >/dev/null 2>&1 &
 
 # Idle screen lock (15 minutes)
 swayidle -w \
-	timeout 900 'swaylock -f -c 0f111a' \
-	before-sleep 'swaylock -f -c 0f111a' >/dev/null 2>&1 &
+	timeout 900 'swaylock -f -c 120e0a' \
+	before-sleep 'swaylock -f -c 120e0a' >/dev/null 2>&1 &

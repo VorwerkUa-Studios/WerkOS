@@ -1,7 +1,12 @@
 #!/bin/sh
 # WerkOS Openbox (X11 fallback) autostart
 
-xsetroot -solid '#0f111a' >/dev/null 2>&1 &
+if [ -f /usr/share/backgrounds/werkos/werkos-wallpaper.jpg ] && command -v feh >/dev/null 2>&1; then
+	feh --bg-fill /usr/share/backgrounds/werkos/werkos-wallpaper.jpg >/dev/null 2>&1 &
+else
+	xsetroot -solid '#120e0a' >/dev/null 2>&1 &
+fi
+
 tint2 >/dev/null 2>&1 &
 dunst >/dev/null 2>&1 &
 

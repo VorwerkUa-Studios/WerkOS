@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=WerkOS Fallback (Openbox X11)
+Comment=Lightweight X11 session for legacy NVIDIA and older hardware
+Exec=openbox-session
+Type=Application
+DesktopNames=Openbox

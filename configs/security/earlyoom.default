@@ -1,0 +1,3 @@
+# WerkOS earlyoom configuration (prevents hard freezes when RAM+ZRAM fills up)
+# Protects Wayland/X11 compositor and login manager from being killed first
+EARLYOOM_ARGS="-r 60 -m 5 -s 10 --avoid '(^|/)(labwc|openbox|waybar|Xorg|Xwayland|greetd|sshd)$'"

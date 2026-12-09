@@ -147,11 +147,11 @@ btrfs subvolume create "${MNT}/@var_log"
 chattr +C "${MNT}/@games"
 umount "${MNT}"
 
-BTRFS_OPTS="rw,noatime,compress=zstd:3,space_cache=v2"
+BTRFS_OPTS="rw,noatime,compress=zstd:3,discard=async,space_cache=v2"
 mount -o "${BTRFS_OPTS},subvol=@" /dev/mapper/werkos_crypt "${MNT}"
 mkdir -p "${MNT}/home" "${MNT}/var/lib/games" "${MNT}/.snapshots" "${MNT}/var/log" "${MNT}/boot"
 mount -o "${BTRFS_OPTS},subvol=@home" /dev/mapper/werkos_crypt "${MNT}/home"
-mount -o "rw,noatime,nodatacow,space_cache=v2,subvol=@games" /dev/mapper/werkos_crypt "${MNT}/var/lib/games"
+mount -o "rw,noatime,nodatacow,discard=async,space_cache=v2,subvol=@games" /dev/mapper/werkos_crypt "${MNT}/var/lib/games"
 mount -o "${BTRFS_OPTS},subvol=@snapshots" /dev/mapper/werkos_crypt "${MNT}/.snapshots"
 mount -o "${BTRFS_OPTS},subvol=@var_log" /dev/mapper/werkos_crypt "${MNT}/var/log"
 
@@ -190,9 +190,10 @@ EOF
 cat > "${MNT}/etc/fstab" <<EOF
 UUID=${ROOT_UUID} /              btrfs ${BTRFS_OPTS},subvol=@         0 0
 UUID=${ROOT_UUID} /home          btrfs ${BTRFS_OPTS},subvol=@home     0 0
-UUID=${ROOT_UUID} /var/lib/games btrfs rw,noatime,nodatacow,space_cache=v2,subvol=@games 0 0
+UUID=${ROOT_UUID} /var/lib/games btrfs rw,noatime,nodatacow,discard=async,space_cache=v2,subvol=@games 0 0
 UUID=${ROOT_UUID} /.snapshots    btrfs ${BTRFS_OPTS},subvol=@snapshots 0 0
 UUID=${ROOT_UUID} /var/log       btrfs ${BTRFS_OPTS},subvol=@var_log  0 0
+tmpfs             /tmp           tmpfs defaults,noatime,nodev,nosuid,mode=1777 0 0
 EOF
 
 if [ "${FIRMWARE}" = "uefi" ]; then
@@ -224,20 +225,20 @@ sed -i "s|^GRUB_CMDLINE_LINUX_DEFAULT=.*|GRUB_CMDLINE_LINUX_DEFAULT=\"rd.luks.uu
 echo "GRUB_ENABLE_CRYPTODISK=y" >> /etc/default/grub
 
 # Enable core WerkOS runit services
-for svc in NetworkManager dbus elogind seatd greetd nftables dnscrypt-proxy werkos-zram werkos-scx chronyd; do
+for svc in NetworkManager dbus elogind seatd greetd nftables dnscrypt-proxy earlyoom werkos-zram werkos-scx chronyd; do
 	if [ -d "/etc/sv/\${svc}" ]; then
 		ln -sf "/etc/sv/\${svc}" "/etc/runit/runsvdir/default/\${svc}"
 	fi
 done
 
-# Configure greetd for Labwc (Wayland default) + Openbox fallback selector
+# Configure greetd with both Wayland (Labwc) and X11 fallback (Openbox) sessions
 mkdir -p /etc/greetd
 cat > /etc/greetd/config.toml <<GREETD
 [terminal]
 vt = 7
 
 [default_session]
-command = "tuigreet --time --remember --cmd labwc"
+command = "tuigreet --time --remember --remember-session --sessions /usr/share/wayland-sessions:/usr/share/xsessions"
 user = "_greeter"
 GREETD
 

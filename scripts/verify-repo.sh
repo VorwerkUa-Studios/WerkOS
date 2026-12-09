@@ -27,6 +27,9 @@ for shscript in \
 	"${ROOT_DIR}/configs/runit/werkos-zram/run" \
 	"${ROOT_DIR}/configs/runit/werkos-scx/run" \
 	"${ROOT_DIR}/configs/sbctl/99-werkos-sbctl" \
+	"${ROOT_DIR}/configs/bin/werkos-snapshot" \
+	"${ROOT_DIR}/configs/bin/werkos-update" \
+	"${ROOT_DIR}/configs/bin/werkos-game" \
 	"${ROOT_DIR}/configs/desktop/labwc/autostart" \
 	"${ROOT_DIR}/configs/desktop/openbox/autostart"; do
 	sh -n "${shscript}"
@@ -53,7 +56,10 @@ if command -v shellcheck >/dev/null 2>&1; then
 		"${ROOT_DIR}/scripts/verify-repo.sh" \
 		"${ROOT_DIR}/configs/runit/werkos-zram/run" \
 		"${ROOT_DIR}/configs/runit/werkos-scx/run" \
-		"${ROOT_DIR}/configs/sbctl/99-werkos-sbctl"
+		"${ROOT_DIR}/configs/sbctl/99-werkos-sbctl" \
+		"${ROOT_DIR}/configs/bin/werkos-snapshot" \
+		"${ROOT_DIR}/configs/bin/werkos-update" \
+		"${ROOT_DIR}/configs/bin/werkos-game"
 fi
 
 if command -v xmllint >/dev/null 2>&1; then

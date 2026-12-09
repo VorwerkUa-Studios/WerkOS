@@ -30,8 +30,12 @@ depends="
  picom
  tint2
  dunst
+ dmenu
+ feh
+ pcmanfm-qt
  mate-polkit
  gvfs
+ adwaita-icon-theme
  noto-fonts-ttf
  font-awesome6
 "

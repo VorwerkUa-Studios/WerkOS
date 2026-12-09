@@ -1,0 +1,27 @@
+# Shared Openbox-3 / Labwc window decoration theme — WerkOS-Amber
+window.active.title.bg: flat solid
+window.active.title.bg.color: #1e160d
+window.active.label.text.color: #ffd166
+window.active.border.color: #f5b027
+
+window.inactive.title.bg: flat solid
+window.inactive.title.bg.color: #120e0a
+window.inactive.label.text.color: #8a7b66
+window.inactive.border.color: #382815
+
+window.active.button.unpressed.image.color: #f5b027
+window.active.button.hover.bg.color: #38260f
+window.inactive.button.unpressed.image.color: #6e604e
+
+border.width: 2
+padding.width: 8
+padding.height: 5
+window.handle.width: 0
+menu.items.bg: flat solid
+menu.items.bg.color: #16110c
+menu.items.text.color: #f5efe6
+menu.items.active.bg: flat solid
+menu.items.active.bg.color: #38260f
+menu.items.active.text.color: #ffd166
+menu.border.color: #f5b027
+menu.border.width: 1

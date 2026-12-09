@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=WerkOS (Labwc Wayland)
+Comment=Universal low-latency Wayland session (Default)
+Exec=labwc
+Type=Application
+DesktopNames=wlroots;Labwc

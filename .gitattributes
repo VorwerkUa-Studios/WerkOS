@@ -12,3 +12,7 @@
 *.md text eol=lf
 template text eol=lf
 run text eol=lf
+themerc text eol=lf
+werkos-snapshot text eol=lf
+werkos-update text eol=lf
+werkos-game text eol=lf

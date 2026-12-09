@@ -1,0 +1,11 @@
+# WerkOS Mako Notification Daemon — Golden Amber & Obsidian
+font=Noto Sans 10
+background-color=#120e0af2
+text-color=#f5efe6
+border-color=#f5b027
+border-size=2
+border-radius=8
+padding=12
+margin=12
+default-timeout=5000
+anchor=bottom-right

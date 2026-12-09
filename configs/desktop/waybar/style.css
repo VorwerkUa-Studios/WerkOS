@@ -1,3 +1,4 @@
+/* WerkOS Windows-style Bottom Taskbar — Golden Amber & Obsidian Theme */
 * {
   font-family: "Noto Sans", "Font Awesome 6 Free", sans-serif;
   font-size: 13px;
@@ -5,40 +6,95 @@
 }
 
 window#waybar {
-  background-color: rgba(15, 17, 26, 0.92);
-  color: #e6e9f0;
-  border-bottom: 1px solid #262b3d;
+  background-color: rgba(18, 14, 10, 0.94);
+  color: #f5efe6;
+  border-top: 1px solid #3d2c15;
 }
 
-#custom-werkos {
-  background-color: #1f6feb;
-  color: #ffffff;
+/* Start Button with WerkOS pixel-art logo */
+#custom-start {
+  min-width: 44px;
+  min-height: 32px;
+  margin: 4px 4px 4px 6px;
+  padding: 0;
+  border-radius: 6px;
+  background-color: rgba(245, 176, 39, 0.08);
+  background-image: url("/usr/share/pixmaps/werkos-logo.png");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 26px 26px;
+  border: 1px solid rgba(245, 176, 39, 0.25);
+}
+
+#custom-start:hover {
+  background-color: rgba(245, 176, 39, 0.22);
+  border-color: #f5b027;
+}
+
+#custom-pin-term,
+#custom-pin-files {
+  padding: 0 10px;
+  margin: 4px 2px;
+  border-radius: 6px;
+  color: #f5b027;
+  background-color: transparent;
   font-weight: bold;
-  padding: 0 12px;
-  margin: 3px 4px;
-  border-radius: 4px;
 }
 
+#custom-pin-term:hover,
+#custom-pin-files:hover {
+  background-color: rgba(245, 176, 39, 0.16);
+}
+
+/* Open windows taskbar (Windows 10/11 style active indicator) */
 #taskbar button {
-  padding: 0 8px;
-  margin: 3px 2px;
-  border-radius: 4px;
-  color: #b4bcd0;
+  padding: 0 10px;
+  margin: 4px 2px 2px 2px;
+  border-radius: 6px 6px 2px 2px;
+  color: #b8aa96;
+  background-color: transparent;
+  border-bottom: 2px solid transparent;
+}
+
+#taskbar button:hover {
+  background-color: rgba(245, 176, 39, 0.12);
+  color: #f5efe6;
 }
 
 #taskbar button.active {
-  background-color: #262b3d;
-  color: #ffffff;
+  background-color: #261d12;
+  color: #ffd166;
+  border-bottom: 2px solid #f5b027;
 }
 
-#clock, #cpu, #memory, #temperature, #pulseaudio, #network, #tray {
-  padding: 0 8px;
-  margin: 3px 2px;
-  background-color: #161925;
-  border-radius: 4px;
+#taskbar button.minimized {
+  color: #877a68;
+}
+
+/* Right-side Windows-like system tray & clock */
+#tray,
+#cpu,
+#memory,
+#temperature,
+#pulseaudio,
+#network,
+#clock {
+  padding: 0 9px;
+  margin: 4px 2px;
+  background-color: #1b140d;
+  border: 1px solid #2e2112;
+  border-radius: 6px;
+  color: #e8dfd1;
+}
+
+#clock {
+  margin-right: 6px;
+  color: #ffd166;
+  font-weight: 600;
 }
 
 #temperature.critical {
-  background-color: #b91c1c;
+  background-color: #7f1d1d;
+  border-color: #ef4444;
   color: #ffffff;
 }
