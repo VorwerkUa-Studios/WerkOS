@@ -48,6 +48,16 @@ echo "=========================================="
 echo "Firmware mode : ${FIRMWARE}"
 echo "LUKS2 cipher  : ${CIPHER} (${KEYSIZE}-bit)"
 echo ""
+echo "Installation source:"
+echo "  1) Offline (from this Live ISO - recommended, fast, no internet needed)"
+echo "  2) Online  (download fresh packages via XBPS)"
+read -r -p "Choose mode [1]: " INSTALL_CHOICE
+INSTALL_MODE="offline"
+if [ "${INSTALL_CHOICE:-1}" = "2" ] || [ "${1:-}" = "--online" ]; then
+	INSTALL_MODE="online"
+fi
+echo "Install mode  : ${INSTALL_MODE}"
+echo ""
 lsblk -d -p -n -o NAME,SIZE,MODEL
 echo ""
 
@@ -162,24 +172,43 @@ else
 	mount "${BOOT_PART}" "${MNT}/boot"
 fi
 
-echo "==> Bootstrapping WerkOS packages into ${MNT}..."
-mkdir -p "${MNT}/var/db/xbps/keys"
-cp /var/db/xbps/keys/* "${MNT}/var/db/xbps/keys/" 2>/dev/null || true
+if [ "${INSTALL_MODE}" = "offline" ]; then
+	echo "==> Copying live WerkOS system offline into ${MNT}..."
+	tar --one-file-system --xattrs --acls -C / -cpf - \
+		--exclude='./dev/*' \
+		--exclude='./proc/*' \
+		--exclude='./sys/*' \
+		--exclude='./run/*' \
+		--exclude='./tmp/*' \
+		--exclude='./mnt/*' \
+		--exclude='./media/*' \
+		--exclude='./boot/efi/*' \
+		--exclude='./var/tmp/*' \
+		--exclude='./var/cache/xbps/*' \
+		--exclude='./lost+found' \
+		. | tar --xattrs --acls -C "${MNT}" -xpf -
+	mkdir -p "${MNT}/dev" "${MNT}/proc" "${MNT}/sys" "${MNT}/run" "${MNT}/tmp" "${MNT}/mnt"
+	chmod 1777 "${MNT}/tmp"
+else
+	echo "==> Bootstrapping WerkOS packages online into ${MNT}..."
+	mkdir -p "${MNT}/var/db/xbps/keys"
+	cp /var/db/xbps/keys/* "${MNT}/var/db/xbps/keys/" 2>/dev/null || true
 
-REPO_ARGS=(-R "${REPO_UPSTREAM}" -R "${REPO_NONFREE}" -R "${REPO_MULTILIB}")
-if [ -n "${REPO_OVERLAY}" ]; then
-	REPO_ARGS=(-R "${REPO_OVERLAY}" "${REPO_ARGS[@]}")
+	REPO_ARGS=(-R "${REPO_UPSTREAM}" -R "${REPO_NONFREE}" -R "${REPO_MULTILIB}")
+	if [ -n "${REPO_OVERLAY}" ]; then
+		REPO_ARGS=(-R "${REPO_OVERLAY}" "${REPO_ARGS[@]}")
+	fi
+
+	GRUB_PKG="grub-i386-pc"
+	if [ "${FIRMWARE}" = "uefi" ]; then
+		GRUB_PKG="grub-x86_64-efi"
+	fi
+
+	XBPS_ARCH=x86_64 xbps-install -Sy -r "${MNT}" "${REPO_ARGS[@]}" \
+		werkos-base werkos-desktop werkos-gaming werkos-security linux-werkos \
+		mesa-dri-32bit mesa-vulkan-radeon-32bit mesa-vulkan-intel-32bit vulkan-loader-32bit \
+		"${GRUB_PKG}" efibootmgr
 fi
-
-GRUB_PKG="grub-i386-pc"
-if [ "${FIRMWARE}" = "uefi" ]; then
-	GRUB_PKG="grub-x86_64-efi"
-fi
-
-XBPS_ARCH=x86_64 xbps-install -Sy -r "${MNT}" "${REPO_ARGS[@]}" \
-	werkos-base werkos-desktop werkos-gaming werkos-security linux-werkos \
-	mesa-dri-32bit mesa-vulkan-radeon-32bit mesa-vulkan-intel-32bit vulkan-loader-32bit \
-	"${GRUB_PKG}" efibootmgr
 
 CRYPT_UUID="$(blkid -s UUID -o value "${CRYPT_PART}")"
 ROOT_UUID="$(blkid -s UUID -o value /dev/mapper/werkos_crypt)"
@@ -214,6 +243,17 @@ mount --rbind /proc "${MNT}/proc" && mount --make-rslave "${MNT}/proc"
 chroot "${MNT}" /bin/bash -euo pipefail <<CHROOT_EOF
 echo "${HOSTNAME}" > /etc/hostname
 ln -sf "/usr/share/zoneinfo/${TIMEZONE}" /etc/localtime
+
+# Remove live-session user and live-only overrides when installed offline
+if id anon >/dev/null 2>&1; then
+	userdel -r anon 2>/dev/null || true
+fi
+rm -f /etc/sudoers.d/99-void-live /etc/sudoers.d/void-live /etc/ssh/ssh_host_*
+rm -f /etc/runit/runsvdir/default/agetty-autologin*
+if command -v dbus-uuidgen >/dev/null 2>&1; then
+	rm -f /etc/machine-id
+	dbus-uuidgen --ensure=/etc/machine-id
+fi
 
 useradd -m -G wheel,video,audio,input,storage,seatd -s /bin/bash "${USERNAME}"
 echo "${USERNAME}:${USER_PASS}" | chpasswd
