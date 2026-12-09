@@ -1,0 +1,4 @@
+# WerkOS sched_ext configuration (used by /etc/sv/werkos-scx)
+# Options: scx_lavd (recommended for gaming/desktop), scx_bpfland, scx_rusty
+SCX_SCHED="scx_lavd"
+SCX_FLAGS=""

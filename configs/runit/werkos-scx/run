@@ -1,0 +1,15 @@
+#!/bin/sh
+# WerkOS sched_ext userspace scheduler service (defaults to scx_lavd)
+exec 2>&1
+
+SCX_SCHED="scx_lavd"
+SCX_FLAGS=""
+[ -r /etc/conf.d/werkos-scx ] && . /etc/conf.d/werkos-scx
+
+# Gracefully park if kernel lacks sched_ext support or scheduler binary is absent
+if [ ! -d /sys/kernel/sched_ext ] || ! command -v "${SCX_SCHED}" >/dev/null 2>&1; then
+	exec pause
+fi
+
+# shellcheck disable=SC2086
+exec "${SCX_SCHED}" ${SCX_FLAGS}

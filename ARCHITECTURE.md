@@ -23,15 +23,17 @@
 
 ---
 
-## 2. Ядро (`linux-werkos`)
+## 2. Ядро (`linux-werkos` — чистий апстрім `kernel.org`)
+
+Задля безпеки ланцюга постачання (supply chain) WerkOS **не використовує сторонні патч-сети ядра** (на кшталт CachyOS). Ядро збирається виключно з перевірених архівів `cdn.kernel.org` із використанням офіційних функцій сучасного mainline-ядра:
 
 Конфігураційний фрагмент [`overlay/srcpkgs/linux-werkos/files/werkos-gaming-security.config`](overlay/srcpkgs/linux-werkos/files/werkos-gaming-security.config) поєднує:
 
-| Підсистема | Опція / Патч | Призначення |
+| Підсистема | Опція / Компонент | Призначення |
 | :--- | :--- | :--- |
-| **Планувальник CPU** | **BORE** (патч CachyOS) + `CONFIG_SCHED_CLASS_EXT=y` | Чуйна поведінка десктопа та ігор під навантаженням; підтримка eBPF-планувальників (`scx_lavd`, `scx_bpfland`). |
-| **Wine / Proton sync** | `CONFIG_NTSYNC=y` | Апаратно-близька ядерна синхронізація Windows NT примітивів замість повільніших обхідних механізмів. |
-| **Таймер та витіснення** | `CONFIG_PREEMPT_DYNAMIC=y`, `CONFIG_HZ_1000=y` | Низька затримка введення та аудіо/ігрових потоків. |
+| **Планувальник CPU** | `CONFIG_SCHED_CLASS_EXT=y` + `CONFIG_DEBUG_INFO_BTF=y` + пакет `scx-scheds` (`scx_lavd`) | Чуйна поведінка десктопа та ігор через безпечні eBPF-планувальники, які проходять верифікатор ядра. |
+| **Wine / Proton sync** | `CONFIG_NTSYNC=m` (mainline з 6.14+) | Нативна ядерна синхронізація Windows NT примітивів замість повільніших обхідних механізмів. |
+| **Таймер та витіснення** | `CONFIG_PREEMPT_LAZY=y`, `CONFIG_PREEMPT_DYNAMIC=y`, `CONFIG_HZ_1000=y` | Низька затримка введення та аудіо/ігрових потоків без втрати throughput. |
 | **Пам'ять** | `CONFIG_LRU_GEN=y` (MGLRU), `CONFIG_ZRAM=y`, `CONFIG_ZRAM_BACKEND_ZSTD=y` | Ефективне витіснення сторінок і швидкий стиснутий swap у RAM. |
 | **Файлова система** | `CONFIG_BTRFS_FS=y`, `CONFIG_BTRFS_FS_POSIX_ACL=y` | Підтримка root-on-Btrfs із `zstd`-стисненням та снапшотами без зовнішніх модулів. |
 | **Безпека LSM** | `CONFIG_SECURITY_APPARMOR=y`, `CONFIG_SECURITY_LANDLOCK=y`, `CONFIG_SECURITY_YAMA=y`, `CONFIG_SECURITY_LOCKDOWN_LSM=y` | Ізоляція програм, контроль `ptrace`, захист ядра без поломки Wine/Proton/Flatpak. |

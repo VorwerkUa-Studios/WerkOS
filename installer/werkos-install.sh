@@ -224,7 +224,7 @@ sed -i "s|^GRUB_CMDLINE_LINUX_DEFAULT=.*|GRUB_CMDLINE_LINUX_DEFAULT=\"rd.luks.uu
 echo "GRUB_ENABLE_CRYPTODISK=y" >> /etc/default/grub
 
 # Enable core WerkOS runit services
-for svc in NetworkManager dbus elogind seatd greetd nftables dnscrypt-proxy werkos-zram chronyd; do
+for svc in NetworkManager dbus elogind seatd greetd nftables dnscrypt-proxy werkos-zram werkos-scx chronyd; do
 	if [ -d "/etc/sv/\${svc}" ]; then
 		ln -sf "/etc/sv/\${svc}" "/etc/runit/runsvdir/default/\${svc}"
 	fi

@@ -1,21 +1,19 @@
 # Template file for 'linux-werkos'
-# Universal x86_64 kernel with BORE / sched_ext, ntsync, ZRAM, Btrfs, AppArmor & Landlock.
-# Run scripts/update-kernel.sh before building to fetch upstream version + checksum.
+# Pure upstream kernel.org x86_64 kernel with sched_ext, PREEMPT_LAZY, ntsync, ZRAM, Btrfs, AppArmor & Landlock.
 pkgname=linux-werkos
-version=6.12.10
+version=7.3.8
 revision=1
 archs="x86_64"
 _kernver="${version}_${revision}"
 wrksrc="linux-${version}"
 hostmakedepends="bc elfutils-devel flex gmp-devel kmod libmpc-devel openssl-devel perl uboot-mkimage cpio pahole python3 tar xz"
 depends="kmod"
-short_desc="WerkOS tuned Linux kernel (BORE/sched_ext, ntsync, ZRAM, AppArmor, Landlock)"
+short_desc="WerkOS pure upstream Linux kernel (sched_ext, PREEMPT_LAZY, ntsync, ZRAM, AppArmor)"
 maintainer="VorwerkUa-Studios <vorwerkua@ukr.net>"
 license="GPL-2.0-only"
 homepage="https://github.com/VorwerkUa-Studios/WerkOS"
-distfiles="https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-${version}.tar.xz"
-# Populated automatically by scripts/update-kernel.sh
-checksum="POPULATE_WITH_UPDATE_KERNEL_SH"
+distfiles="https://cdn.kernel.org/pub/linux/kernel/v${version%%.*}.x/linux-${version}.tar.xz"
+checksum="92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec"
 nodebug=yes
 nostrip=yes
 noverifyrdeps=yes

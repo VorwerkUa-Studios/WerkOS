@@ -42,18 +42,12 @@ done
 mkdir -p "${VOID_PKGS_DIR}/srcpkgs/werkos-configs/files"
 cp -a "${ROOT_DIR}/configs/." "${VOID_PKGS_DIR}/srcpkgs/werkos-configs/files/"
 
-# Ensure linux-werkos checksum is populated if requested
-if grep -q "POPULATE_WITH_UPDATE_KERNEL_SH" "${VOID_PKGS_DIR}/srcpkgs/linux-werkos/template"; then
-	echo "==> Populating linux-werkos upstream checksum..."
-	"${ROOT_DIR}/scripts/update-kernel.sh"
-	cp -a "${ROOT_DIR}/overlay/srcpkgs/linux-werkos" "${VOID_PKGS_DIR}/srcpkgs/"
-fi
-
 PACKAGES=(
 	"werkos-configs"
 	"werkos-base"
 	"werkos-security"
 	"werkos-desktop"
+	"scx-scheds"
 	"werkos-gaming"
 )
 

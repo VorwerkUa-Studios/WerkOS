@@ -15,6 +15,7 @@ depends="
  mesa-vulkan-radeon
  mesa-vulkan-intel
  vulkan-loader
+ scx-scheds>=1.1.5_1
  gamemode
  gamescope
  MangoHud

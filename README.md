@@ -11,11 +11,12 @@
 - **Універсальність для старого й нового CPU:** базовий образ збирається під стандартний `x86_64` (запускається на будь-якому 64-бітному ПК), тоді як `glibc`, `mesa`, `llvm` та мультимедіа-бібліотеки використовують runtime CPU dispatch (AVX2/AVX-512 на нових процесорах, SSE2 на старих).
 - **Мінімальна вага:** `runit` замість важких сервіс-менеджерів, стиснення файлової системи `Btrfs (zstd:3)`, `ZRAM` замість swap-файлу.
 
-### 2. Ігровий стек та сучасне ядро (`linux-werkos`)
-- **Планувальник BORE** (через патч CachyOS) + підтримка **`sched_ext` (`CONFIG_SCHED_CLASS_EXT`)** для динамічних eBPF-планувальників (`scx_lavd`, `scx_bpfland`).
-- **`ntsync` (`CONFIG_NTSYNC`)** — нативна ядерна емуляція примітивів синхронізації Windows NT для прискорення Wine/Proton.
-- **`PREEMPT_DYNAMIC` + 1000 Hz** + **MGLRU** + **ZRAM (`zstd`)**.
-- **Gamescope**, **GameMode**, **MangoHud**, **ananicy-cpp**, налаштування `sysctl` (`vm.max_map_count`, `split_lock_mitigate=0`) та оптимізовані I/O-планувальники для NVMe/SATA.
+### 2. Ігровий стек та чисте апстрім-ядро (`linux-werkos` 7.3.8)
+- **100% чисте ядро `kernel.org` без сторонніх неаудованих патчів** (PGP/SHA256-перевірка офіційного апстріму).
+- **`sched_ext` (`CONFIG_SCHED_CLASS_EXT`) + `scx-scheds` (`scx_lavd`)** — eBPF-планувальник для ігор та низької затримки (верифікований ядром без зміни коду C-планувальника).
+- **Нативний `ntsync` (`CONFIG_NTSYNC`)** — вбудована у mainline Linux емуляція примітивів синхронізації Windows NT для прискорення Wine/Proton.
+- **`PREEMPT_LAZY` + `PREEMPT_DYNAMIC` + 1000 Hz** + **MGLRU** + **ZRAM (`zstd`)**.
+- **Gamescope**, **GameMode**, **MangoHud**, налаштування `sysctl` (`vm.max_map_count`, `split_lock_mitigate=0`) та оптимізовані I/O-планувальники для NVMe/SATA.
 
 ### 3. Безпека даних без поломки ігор
 - **Повне шифрування диска (FDE):** **LUKS2 + Argon2id**, із вибором шифру залежно від CPU:
@@ -39,7 +40,8 @@
 WerkOS/
 ├── ARCHITECTURE.md            # Детальний опис технічних рішень
 ├── overlay/srcpkgs/           # Шаблони xbps-src для власного overlay-репозиторію
-│   ├── linux-werkos/          # Кастомне ядро + kconfig fragment
+│   ├── linux-werkos/          # Чисте апстрім-ядро kernel.org + kconfig fragment
+│   ├── scx-scheds/            # eBPF-планувальники sched_ext (scx_lavd, scx_bpfland)
 │   ├── werkos-base/           # Базові системні залежності
 │   ├── werkos-gaming/         # Ігровий стек (Mesa, Vulkan, Gamescope, Proton deps, scx)
 │   ├── werkos-security/       # AppArmor, nftables, dnscrypt-proxy, sbctl, firejail
@@ -58,9 +60,9 @@ WerkOS/
 
 > Для компіляції `.xbps`-пакетів та складання `.iso` потрібне Linux-середовище (Void Linux, Docker-контейнер Void або GitHub Actions runner).
 
-1. **Оновити версію та SHA256 ядра (опціонально, перед першою збіркою):**
+1. **Оновити версію та SHA256 ядра (опціонально, для іншої версії kernel.org):**
    ```sh
-   ./scripts/update-kernel.sh 6.12.10
+   ./scripts/update-kernel.sh 7.3.8
    ```
 2. **Зібрати overlay-пакети (`xbps-src`):**
    ```sh

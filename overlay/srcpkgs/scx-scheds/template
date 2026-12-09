@@ -1,0 +1,25 @@
+# Template file for 'scx-scheds'
+pkgname=scx-scheds
+version=1.1.5
+revision=1
+archs="x86_64"
+wrksrc="scx-${version}"
+hostmakedepends="rust cargo pkg-config clang llvm bpftool"
+makedepends="libbpf-devel elfutils-devel zlib-devel libzstd-devel"
+short_desc="sched_ext eBPF CPU schedulers (scx_lavd, scx_bpfland, scx_rusty)"
+maintainer="VorwerkUa-Studios <vorwerkua@ukr.net>"
+license="GPL-2.0-only"
+homepage="https://github.com/sched-ext/scx"
+distfiles="https://github.com/sched-ext/scx/archive/refs/tags/v${version}.tar.gz"
+checksum="9672727d186629cb5b291a1c48a5f2f16fae9ae127031cc0e7d7658a2b56434a"
+
+do_build() {
+	cargo build --release --locked --workspace
+}
+
+do_install() {
+	for bin in target/release/scx_*; do
+		[ -f "$bin" ] && [ -x "$bin" ] || continue
+		vbin "$bin"
+	done
+}

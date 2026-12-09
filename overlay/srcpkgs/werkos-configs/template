@@ -15,6 +15,7 @@ conf_files="
  /etc/dracut.conf.d/10-werkos-crypto.conf
  /etc/dnscrypt-proxy/dnscrypt-proxy.toml
  /etc/gamemode.ini
+ /etc/conf.d/werkos-scx
 "
 
 do_install() {
@@ -38,8 +39,10 @@ do_install() {
 	# GameMode config
 	vinstall "${FILESDIR}/desktop/gamemode/gamemode.ini" 644 etc
 
-	# Runit service for ZRAM
+	# Runit services (ZRAM + sched_ext)
 	vinstall "${FILESDIR}/runit/werkos-zram/run" 755 etc/sv/werkos-zram
+	vinstall "${FILESDIR}/runit/werkos-scx/run" 755 etc/sv/werkos-scx
+	vinstall "${FILESDIR}/runit/werkos-scx/conf" 644 etc/conf.d werkos-scx
 
 	# Default desktop configs in /etc/skel
 	vinstall "${FILESDIR}/desktop/labwc/rc.xml" 644 etc/skel/.config/labwc
