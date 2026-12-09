@@ -32,9 +32,9 @@ for shscript in \
 	sh -n "${shscript}"
 done
 
-echo "==> Checking xbps-src templates..."
+echo "==> Checking xbps-src templates (xbps-src sources templates in bash)..."
 for tmpl in "${ROOT_DIR}"/overlay/srcpkgs/*/template; do
-	sh -n "${tmpl}"
+	bash -n "${tmpl}"
 	for req in pkgname version revision short_desc maintainer license; do
 		if ! grep -q "^${req}=" "${tmpl}"; then
 			echo "ERROR: Missing '${req}=' in ${tmpl}" >&2
