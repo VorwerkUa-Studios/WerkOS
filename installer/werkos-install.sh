@@ -286,7 +286,7 @@ user = "_greeter"
 GREETD
 
 if [ "${FIRMWARE}" = "uefi" ]; then
-	grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=WerkOS --recheck
+	grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=WerkOS --modules="tpm" --disable-shim-lock --recheck
 else
 	grub-install --target=i386-pc --recheck "${DISK}"
 fi
@@ -300,9 +300,10 @@ echo "=========================================="
 echo " WerkOS installation complete!"
 echo " Reboot and remove the live USB."
 if [ "${FIRMWARE}" = "uefi" ]; then
-	echo " Optional Secure Boot setup after first boot:"
+	echo " Optional Secure Boot setup (after enabling Setup Mode in BIOS/UEFI):"
 	echo "   sudo sbctl create-keys"
 	echo "   sudo sbctl enroll-keys --microsoft"
-	echo "   sudo sbctl sign-all"
+	echo "   sudo sbctl sign -s /boot/efi/EFI/WerkOS/grubx64.efi"
+	echo "   for k in /boot/vmlinuz-*; do sudo sbctl sign -s \"\$k\"; done"
 fi
 echo "=========================================="
