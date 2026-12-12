@@ -51,6 +51,7 @@ jobs:
         run: |
           if [ "${BUILD_KERNEL}" = "0" ]; then
             sed -i 's/^\s*linux-werkos$/  linux/' iso/profiles/werkos-universal.conf
+            sed -i 's/^\s*linux-werkos-headers$/  linux-headers/' iso/profiles/werkos-universal.conf
           fi
           ./iso/build-iso.sh
 

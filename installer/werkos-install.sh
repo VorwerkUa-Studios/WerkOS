@@ -207,7 +207,7 @@ else
 	fi
 
 	XBPS_ARCH=x86_64 xbps-install -Sy -r "${MNT}" "${REPO_ARGS[@]}" \
-		werkos-base werkos-desktop werkos-gaming werkos-security linux-werkos \
+		werkos-base werkos-desktop werkos-gaming werkos-security linux-werkos linux-werkos-headers \
 		sof-firmware intel-ucode \
 		mesa-dri-32bit mesa-vulkan-radeon-32bit mesa-vulkan-intel-32bit vulkan-loader-32bit \
 		"${GRUB_PKG}" efibootmgr
