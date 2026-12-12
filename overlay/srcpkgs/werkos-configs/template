@@ -21,6 +21,7 @@ conf_files="
  /etc/pipewire/pipewire.conf.d/99-werkos-lowlatency.conf
  /etc/gamemode.ini
  /etc/conf.d/werkos-scx
+ /etc/greetd/config.toml
 "
 
 do_install() {
@@ -53,6 +54,9 @@ do_install() {
 	vinstall "${FILESDIR}/bin/werkos-snapshot" 755 usr/local/sbin
 	vinstall "${FILESDIR}/bin/werkos-update" 755 usr/local/sbin
 	vinstall "${FILESDIR}/bin/werkos-game" 755 usr/local/bin
+
+	# Display manager (tuigreet with Wayland + X11 fallback session picker)
+	vinstall "${FILESDIR}/greetd/config.toml" 644 etc/greetd
 
 	# Runit services (ZRAM + sched_ext)
 	vinstall "${FILESDIR}/runit/werkos-zram/run" 755 etc/sv/werkos-zram

@@ -1,0 +1,7 @@
+# WerkOS greetd configuration (Wayland Labwc default + Openbox X11 fallback)
+[terminal]
+vt = 7
+
+[default_session]
+command = "tuigreet --time --remember --remember-session --sessions /usr/share/wayland-sessions:/usr/share/xsessions"
+user = "_greeter"

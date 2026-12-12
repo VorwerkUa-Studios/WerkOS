@@ -27,7 +27,7 @@ jobs:
       - name: Install build prerequisites
         run: |
           xbps-install -Suy xbps
-          xbps-install -y git curl bash coreutils xz tar xorriso squashfs-tools python3 sudo
+          xbps-install -y git curl bash coreutils xz tar xorriso squashfs-tools liblz4 lz4 dosfstools mtools grub-x86_64-efi grub-i386-pc python3 sudo
           id builder >/dev/null 2>&1 || useradd -m -G wheel builder
 
       - name: Checkout WerkOS
